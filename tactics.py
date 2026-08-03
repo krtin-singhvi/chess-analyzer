@@ -40,9 +40,6 @@ def get_hanging_pieces(board, color):
 def newly_hanging_pieces(board_before, board_after, color):
 
 
-
-
-
     hanging = []
     for square, piece in board_after.piece_map().items():
         if piece.color != color or not is_hanging(board_after, square, color):
@@ -68,7 +65,6 @@ def newly_hanging_squares(board_before, board_after, color):
 
 
 def delivery_piece_is_safe(board_after, move, mover_color):
-
 
 
     square = move.to_square
@@ -120,20 +116,17 @@ def creates_pin_or_skewer(board_after, move, mover_color):
             occupant = board_after.piece_at(sq)
             if occupant is not None:
                 if occupant.color == mover_color:
-                    break                             
+                    break
                 if seen_piece is None:
                     seen_piece = occupant
                 else:
-                                                                                 
-                                                                            
-                                                                             
-                                                      
+
+
                     if (occupant.piece_type == chess.KING and
                             seen_piece.piece_type != chess.PAWN):
                         return ("pin", PIECE_NAMES[piece.piece_type])
-                                                                           
-                                                                            
-                                                                          
+
+
                     elif (seen_piece.piece_type == chess.KING or
                           (occupant.piece_type != chess.PAWN and
                            PIECE_VALUES[seen_piece.piece_type] > PIECE_VALUES[occupant.piece_type])):
@@ -149,7 +142,7 @@ def analyze_position(board_before, played_move, mover_color, best_move_uci, oppo
     fork_available = pin_available = skewer_available = False
     fork_piece = pin_piece = skewer_piece = None
 
-                                                                           
+
     if best_move_uci:
         best_move = chess.Move.from_uci(best_move_uci)
         if best_move in board_before.legal_moves:
@@ -176,7 +169,7 @@ def analyze_position(board_before, played_move, mover_color, best_move_uci, oppo
     pin_found = pin_available and played_best_move
     skewer_found = skewer_available and played_best_move
 
-                                                                              
+
     hanging_squares = newly_hanging_squares(board_before, after_played_move, mover_color)
     hanging = []
     if move_label in ("blunder", "mistake") and opponent_best_move_uci:
@@ -214,14 +207,13 @@ def get_mate_info(cursor, fen_before, fen_after, previous_fen_after, side):
         if previous_mate_after is not None: previous_mate_after = -previous_mate_after
 
     if mate_before is None or mate_before <= 0 or (previous_mate_after is not None and previous_mate_after > 0):
-        return None, None                                                   
+        return None, None
 
     mate_found = mate_after is not None and mate_after > 0
     return mate_before, mate_found
 
 
 def build_tactic_eval(username, start_time=None, rebuild=False, progress=None):
-
 
 
     conn = sqlite3.connect(FILE_NAME)

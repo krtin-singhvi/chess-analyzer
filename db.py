@@ -55,7 +55,7 @@ def setup_tables():
                     depth INTEGER,
                     best_move_uci TEXT)""")
 
-                                                                               
+
     eval_columns = {row[1] for row in cursor.execute("PRAGMA table_info(eval_cache)")}
     if "best_move_uci" not in eval_columns:
         cursor.execute("ALTER TABLE eval_cache ADD COLUMN best_move_uci TEXT")
@@ -111,8 +111,8 @@ def fetch_player_games(username: str, start_time=None, progress=None):
             else:
                 player_color = "white" if game["white"]["username"].lower() == username.lower() else "black"
                 opp_color = "white" if player_color == "black" else "black"
-                
-                
+
+
                 cursor.execute("""
                                 INSERT OR IGNORE INTO game_list
                                 (username, url, pgn, time_control, end_time, rated, time_class,
@@ -211,7 +211,7 @@ def terminal_eval(board):
 
 
     if board.is_checkmate():
-                                     
+
         return (None, -1 if board.turn == chess.WHITE else 1)
     if board.is_stalemate() or board.is_insufficient_material() or\
        board.can_claim_draw() or board.is_seventyfive_moves() or board.is_fivefold_repetition():
@@ -222,9 +222,8 @@ async def build_eval_cache(depth=14, username=None, start_time=None, progress=No
 
     conn = sqlite3.connect(FILE_NAME)
     cursor = conn.cursor()
-                                                                         
-                                                                          
-                                                                 
+
+
     if username:
         cursor.execute("""
             WITH positions AS (
@@ -259,12 +258,11 @@ async def build_eval_cache(depth=14, username=None, start_time=None, progress=No
 
         board = chess.Board(fen=fen)
 
-                                                                            
-                                                                               
+
         terminal = terminal_eval(board)
         if terminal is not None:
             eval_cp, mate_in = terminal
-            best_move_uci = ""                                                
+            best_move_uci = ""
         else:
             info = await engine.analyse(board, chess.engine.Limit(depth=depth))
             score = info["score"].white()
@@ -293,7 +291,7 @@ async def build_eval_cache(depth=14, username=None, start_time=None, progress=No
         if progress and (i % 100 == 0 or i + 1 == total):
             progress(i + 1, total, "Stockfish is evaluating positions")
 
-    conn.commit()                                                      
+    conn.commit()
     await engine.quit()
     conn.close()
 
@@ -354,7 +352,7 @@ def build_move_eval(username=None, start_time=None, progress=None):
         if progress and (i % 500 == 0 or i + 1 == total):
             progress(i + 1, total, "Labelling move quality")
 
-                                                                      
+
     if rows_to_insert:
         cursor.executemany("""INSERT OR IGNORE INTO move_eval (move_id, win_percent_loss, label)
                                VALUES (?, ?, ?)""", rows_to_insert)
@@ -364,5 +362,5 @@ def build_move_eval(username=None, start_time=None, progress=None):
 if __name__ == "__main__":
 
     setup_tables()
-    test_username = "TheAlmightyThree"  
+    test_username = "TheAlmightyThree"
     build_move_eval()

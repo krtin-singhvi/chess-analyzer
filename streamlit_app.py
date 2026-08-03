@@ -272,23 +272,25 @@ with tabs[0]:
 
 with tabs[1]:
     st.subheader("Results by opponent rating")
-    st.markdown("<p class='section-note'>Opponents are shown at their actual rating, grouped into simple 100-Elo bands—not by rating difference.</p>", unsafe_allow_html=True)
     results_vs_opp = ins.get_results_vs_opposition(username, start_time=start_time)
     grouped_bar(results_vs_opp, "Opponent rating", ["win", "loss", "draw"], "Result rate (%)")
     st.dataframe(pretty_table(results_vs_opp, "Opponent rating", ["win", "loss", "draw"]), width="stretch", hide_index=True)
 
     st.subheader("Mistake rate, controlled for opposition")
-    st.markdown("<p class='section-note'>Within each strength band, this compares the share of your moves labelled <em>mistake</em> in wins versus losses. That isolates the pattern from simply facing stronger opponents.</p>", unsafe_allow_html=True)
     controlled = ins.get_error_rate_by_result_controlled(username, start_time=start_time)
     grouped_bar(controlled, "Matchup", ["win mistake rate", "loss mistake rate"], "Mistake rate (%)")
     st.dataframe(pretty_table(controlled, "Matchup", ["win mistake rate", "loss mistake rate", "loss − win"]), width="stretch", hide_index=True)
 
 with tabs[2]:
     st.subheader("Game shape")
-    st.markdown("<p class='section-note'>Each game is classified from two signals across both players’ moves: <strong>volatility</strong> (average evaluation swing) and <strong>error density</strong> (blunders + mistakes). Your own game history is split into low / middle / high thirds for each signal. Smooth = low volatility; Sharp = volatile but clean; Tactical = error-heavy; Wild = both volatile and error-heavy.</p>", unsafe_allow_html=True)
+    st.markdown("<p class='section-note'><strong>Giveaway:</strong> a winning player gave the game away. \n<strong>Sudden:</strong> a close game was decided by one mistake. \n<strong>Smooth:</strong> one side reached a clear edge and never fell back below it. \n<strong>Sharp:</strong> both players had winning chances. \n<strong>Wild:</strong> both players had winning chances and at least five blunders. \n<strong>Balanced:</strong> evaluation stayed close to equal. \n<strong>Other:</strong> a game that does not cleanly fit these patterns.</p>", unsafe_allow_html=True)
     shape_results = ins.get_results_by_game_shape(username, start_time=start_time)
-    grouped_bar(shape_results, "Shape", ["win", "loss", "draw"], "Result rate (%)")
-    st.dataframe(pretty_table(shape_results, "Shape", ["win", "loss", "draw"]), width="stretch", hide_index=True)
+    if shape_results.empty:
+        st.info("No engine-evaluated games are available for this time range yet.")
+    else:
+        st.metric("Games classified", f"{int(shape_results['games'].sum()):,}")
+        grouped_bar(shape_results, "Shape", ["win", "loss", "draw"], "Result rate (%)")
+        st.dataframe(pretty_table(shape_results, "Shape", ["win", "loss", "draw"]), width="stretch", hide_index=True)
 
 with tabs[3]:
     left, right = st.columns(2)
@@ -302,7 +304,7 @@ with tabs[3]:
         st.dataframe(pretty_table(worst, "Opening", ["win", "loss", "draw"]), width="stretch", hide_index=True)
 
 with tabs[4]:
-    st.markdown("<p class='section-note'>Forks, pins, and skewers are counted only when Stockfish’s top move at depth 14 creates the pattern. A tactic is found only when you played that exact engine move. This is intentionally strict: it avoids calling a visually available but non-best pattern a missed tactic.</p>", unsafe_allow_html=True)
+    st.markdown("<p class='section-note'>Forks, pins, and skewers are counted only when Stockfish’s top move at depth 14 creates the pattern. A tactic is found only when you played that exact engine move.</p>", unsafe_allow_html=True)
     if not engine_moves_ready:
         st.warning("This profile predates engine-best-move caching. Choose **Analyze / refresh games** to build the stricter tactical metrics.")
     else:
@@ -324,7 +326,7 @@ with tabs[4]:
 
 with tabs[5]:
     st.subheader("Pieces newly left hanging")
-    st.markdown("<p class='section-note'>A piece is counted only when your move is a Stockfish-labelled blunder or mistake, leaves it newly attacked and undefended, <em>and</em> Stockfish’s best reply immediately captures that exact piece. This removes ordinary exchanges and recaptures.</p>", unsafe_allow_html=True)
+    st.markdown("<p class='section-note'>A piece is counted only when your move is a blunder or mistake, leaves it newly attacked and undefended, <em>and</em> Stockfish’s best reply immediately captures that exact piece. This removes ordinary exchanges and recaptures.</p>", unsafe_allow_html=True)
     if not engine_moves_ready:
         st.warning("Choose **Analyze / refresh games** to replace legacy hanging-piece counts with engine-verified ones.")
     else:
@@ -348,13 +350,13 @@ with tabs[6]:
 
 with tabs[7]:
     st.subheader("Loss streak effect")
-    st.markdown("<p class='section-note'>A session is consecutive games with no gap longer than 60 minutes. This view shows performance entering the next game after 0, 1, 2, or 3+ consecutive losses.</p>", unsafe_allow_html=True)
+    st.markdown("<p class='section-note'>This view shows performance entering the next game after 0, 1, 2, or 3+ consecutive losses.</p>", unsafe_allow_html=True)
     _, perf_by_streak = ins.get_tilt_analysis(username, start_time=start_time)
     grouped_bar(perf_by_streak, "Entering loss streak", ["win", "loss", "draw"], "Result rate (%)")
     st.dataframe(pretty_table(perf_by_streak, "Entering loss streak", ["win", "loss", "draw"]), width="stretch", hide_index=True)
 
     st.subheader("Decision quality by game phase")
-    st.caption("Endgames are material-based: no queens or low combined non-pawn material—not a crude move-number cutoff.")
+    st.caption("Endgames are material-based: no queens or low combined material.")
     phase = ins.get_error_rate_by_phase(username, start_time=start_time)
     grouped_bar(phase, "Phase", ["blunder", "mistake", "inaccuracy"], "Error rate (%)")
     st.dataframe(pretty_table(phase, "Phase", ["blunder", "mistake", "inaccuracy", "good"]), width="stretch", hide_index=True)

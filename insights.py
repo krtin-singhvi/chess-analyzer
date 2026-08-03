@@ -1,6 +1,7 @@
 import sqlite3
 import pandas as pd
 from db import FILE_NAME
+from move_analysis import get_win_percent
 
 RESULT_MAP = {
     "win": "win", "checkmated": "loss", "resigned": "loss", "timeout": "loss",
@@ -15,7 +16,6 @@ def compute_accuracy(win_percent_losses):
     return round(100 - clipped.mean(), 2)
 
 def get_accuracy_by_result(username):
-
 
 
     conn = sqlite3.connect(FILE_NAME)
@@ -37,7 +37,6 @@ def get_accuracy_by_result(username):
     ).reset_index()
 
 
-
 def get_error_rate_by_result(username):
 
 
@@ -56,11 +55,6 @@ def get_error_rate_by_result(username):
     summary = df.groupby("result_simple")["label"].value_counts(normalize=True).unstack(fill_value=0) * 100
 
 
-
-                                                                       
-                                                                         
-                                                                    
-                                                                       
 TIMEZONE = "Asia/Kolkata"
 
 
@@ -89,14 +83,7 @@ def bucket_opponent_rating_100elo(rating):
     return f"{lower}–{lower + 99}"
 
 
-                                                                       
-                                              
-                                                                       
 def get_error_rate_by_result_controlled(username, start_time=None):
-
-
-
-
 
 
     conn = sqlite3.connect(FILE_NAME)
@@ -128,9 +115,6 @@ def get_error_rate_by_result_controlled(username, start_time=None):
     return summary.dropna(how="all").round(2)
 
 
-                                                                       
-                                                                 
-                                                                       
 def get_results_vs_opposition(username, start_time=None):
 
 
@@ -159,9 +143,6 @@ def get_results_vs_opposition(username, start_time=None):
     return summary.reindex(order).round(2)
 
 
-                                                                       
-                                                        
-                                                                       
 def get_best_openings_performance(username, top_n=5, min_games=20, start_time=None):
 
 
@@ -216,9 +197,6 @@ def get_best_openings_performance(username, top_n=5, min_games=20, start_time=No
     return result.round(2)
 
 
-                                                                       
-                                          
-                                                                       
 def get_time_of_day_performance(username, timezone=TIMEZONE, start_time=None):
 
 
@@ -267,21 +245,17 @@ def get_time_of_day_performance(username, timezone=TIMEZONE, start_time=None):
 
     by_hour["mistake_rate"] = mistake_rate_by_hour
     by_day["mistake_rate"] = mistake_rate_by_day
-                                                       
+
     by_hour = by_hour[by_hour["games"] >= 20]
     day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     by_day = by_day.reindex([day for day in day_order if day in by_day.index])
     return by_hour.round(2), by_day.round(2)
 
 
-                                                                       
-                                                                               
-                                                                       
 NON_PAWN_VALUES = {"q": 9, "r": 5, "b": 3, "n": 3}
-ENDGAME_MATERIAL_THRESHOLD = 20                                          
+ENDGAME_MATERIAL_THRESHOLD = 20
 
 def get_game_phase(fen, move_number):
-
 
 
     board_field = fen.split(" ")[0]
@@ -294,8 +268,7 @@ def get_game_phase(fen, move_number):
             if lc == "q":
                 queens += 1
 
-                                                                       
-                                                            
+
     if queens == 0 or material <= ENDGAME_MATERIAL_THRESHOLD:
         return "endgame"
     if move_number < 15:
@@ -353,11 +326,7 @@ def get_error_rate_by_phase(username, start_time=None):
     return summary
 
 
-                                                                       
-                                         
-                                                                       
 def assign_sessions(df, gap_minutes=60):
-
 
 
     df = df.sort_values("end_time").reset_index(drop=True)
@@ -369,7 +338,6 @@ def assign_sessions(df, gap_minutes=60):
 
 
 def compute_entering_loss_streaks(df):
-
 
 
     streaks = []
@@ -388,7 +356,6 @@ def compute_entering_loss_streaks(df):
 def get_tilt_analysis(username, gap_minutes=60, start_time=None):
 
 
-
     conn = sqlite3.connect(FILE_NAME)
     query = """
         SELECT game_id, end_time, result
@@ -403,7 +370,7 @@ def get_tilt_analysis(username, gap_minutes=60, start_time=None):
     df = assign_sessions(df, gap_minutes)
     df = compute_entering_loss_streaks(df)
 
-                                                                           
+
     df["streak_bucket"] = df["entering_loss_streak"].clip(upper=3).astype(str)
     df.loc[df["entering_loss_streak"] >= 3, "streak_bucket"] = "3+"
 
@@ -422,15 +389,9 @@ def get_tilt_analysis(username, gap_minutes=60, start_time=None):
     perf_by_streak["games"] = df.groupby("streak_bucket").size()
 
 
-
-
-
     return perf_by_session_index, perf_by_streak
 
 
-                                                                       
-                                                     
-                                                                       
 def get_overview(username, start_time=None):
 
     conn = sqlite3.connect(FILE_NAME)
@@ -447,84 +408,65 @@ def get_overview(username, start_time=None):
     return summary
 
 
-                                                                       
-                                                         
- 
-                                                                      
-                                                             
-                                                                         
-                                                                        
-                                                                           
-                                   
-                                                                     
-                                                                     
-                                         
-                                        
-                                        
-                                           
-                                           
-                                           
-                                       
-                                           
-                                                                       
-def _shape_label(vol_tier, blunder_tier):
-    mapping = {
-        ("low", "low"): "Smooth", ("low", "med"): "Smooth",
-        ("med", "low"): "Sharp", ("high", "low"): "Sharp",
-        ("med", "med"): "Balanced",
-        ("med", "high"): "Tactical", ("high", "med"): "Tactical",
-        ("high", "high"): "Wild",
-    }
-    return mapping.get((vol_tier, blunder_tier), "Balanced")
+SHAPE_ORDER = ["Giveaway", "Sudden", "Smooth", "Sharp", "Wild", "Balanced", "Other"]
 
 
-def _tier_series(series, tier_names=("low", "med", "high")):
+def classify_game_shape(game):
+    evaluations = pd.concat([game["before_win"].iloc[:1], game["after_win"]])
+    minimum = evaluations.min()
+    maximum = evaluations.max()
+    both_players_had_chances = minimum <= 30 and maximum >= 70
+    heavy_blunders = game["label"].eq("blunder").sum()
+    giveaway = ((game["side"].eq("white") & (game["before_win"] >= 70) &
+                 (game["after_win"] <= 30) & game["label"].isin(["blunder", "mistake"])) |
+                (game["side"].eq("black") & (game["before_win"] <= 30) &
+                 (game["after_win"] >= 70) & game["label"].isin(["blunder", "mistake"]))).any()
+    sudden = (((game["before_win"] >= 40) & (game["before_win"] <= 60) &
+               ((game["after_win"] >= 75) | (game["after_win"] <= 25)) &
+               game["label"].isin(["blunder", "mistake"]))).any()
+    values = evaluations.to_list()
+    white_start = next((index for index, value in enumerate(values) if value >= 65), None)
+    black_start = next((index for index, value in enumerate(values) if value <= 35), None)
+    white_smooth = white_start is not None and all(value >= 60 for value in values[white_start:])
+    black_smooth = black_start is not None and all(value <= 40 for value in values[black_start:])
 
-
-
-    try:
-        codes, bins = pd.qcut(series, len(tier_names), labels=False, retbins=True, duplicates="drop")
-    except ValueError:
-                                                                        
-        return pd.Series(tier_names[0], index=series.index)
-
-    n_bins = int(codes.max()) + 1 if codes.notna().any() else 1
-    if n_bins >= len(tier_names):
-        label_map = {i: tier_names[i] for i in range(len(tier_names))}
-    elif n_bins == 2:
-        label_map = {0: tier_names[0], 1: tier_names[-1]}
-    else:
-        label_map = {0: tier_names[0]}
-    return codes.map(label_map).fillna(tier_names[0])
+    if minimum >= 40 and maximum <= 60:
+        return "Balanced"
+    if both_players_had_chances and heavy_blunders >= 5:
+        return "Wild"
+    if giveaway:
+        return "Giveaway"
+    if both_players_had_chances:
+        return "Sharp"
+    if sudden:
+        return "Sudden"
+    if white_smooth or black_smooth:
+        return "Smooth"
+    return "Other"
 
 
 def get_game_shapes(username, start_time=None):
-
-
     conn = sqlite3.connect(FILE_NAME)
     query = """
-        SELECT g.game_id, g.result, e.win_percent_loss, e.label
+        SELECT g.game_id, g.result, m.side, e.label,
+               before_cache.eval_centipawn AS before_cp, before_cache.mate_in AS before_mate,
+               after_cache.eval_centipawn AS after_cp, after_cache.mate_in AS after_mate
         FROM move_eval e
         JOIN move_list m ON e.move_id = m.move_id
         JOIN game_list g ON m.game_id = g.game_id
+        JOIN eval_cache before_cache ON m.fen_before = before_cache.fen
+        JOIN eval_cache after_cache ON m.fen_after = after_cache.fen
         WHERE g.username = ? AND (? IS NULL OR g.end_time >= ?)
     """
     df = pd.read_sql(query, conn, params=(username, start_time, start_time))
     conn.close()
 
     df["result_simple"] = df["result"].map(RESULT_MAP).fillna("other")
-    df["is_error"] = df["label"].isin(["blunder", "mistake"])
-    df["abs_loss"] = df["win_percent_loss"].abs()
-
-    per_game = df.groupby("game_id").agg(
-        volatility=("abs_loss", "mean"),
-        blunder_density=("is_error", "mean"),
-        result_simple=("result_simple", "first"),
-    ).reset_index()
-
-    vol_tiers = _tier_series(per_game["volatility"])
-    blunder_tiers = _tier_series(per_game["blunder_density"])
-    per_game["shape"] = [_shape_label(v, b) for v, b in zip(vol_tiers, blunder_tiers)]
+    df["before_win"] = [get_win_percent(cp, mate) for cp, mate in zip(df["before_cp"], df["before_mate"])]
+    df["after_win"] = [get_win_percent(cp, mate) for cp, mate in zip(df["after_cp"], df["after_mate"])]
+    per_game = df.groupby("game_id").apply(classify_game_shape, include_groups=False).rename("shape").reset_index()
+    results = df.groupby("game_id")["result_simple"].first().rename("result_simple").reset_index()
+    per_game = per_game.merge(results, on="game_id")
     return per_game
 
 
@@ -538,12 +480,9 @@ def get_results_by_game_shape(username, start_time=None):
     )
     summary["games"] = per_game.groupby("shape").size()
 
-    return summary
+    return summary.reindex([shape for shape in SHAPE_ORDER if shape in summary.index])
 
 
-                                                                       
-                                                         
-                                                                       
 def get_worst_openings_performance(username, bottom_n=5, min_games=20, start_time=None):
 
 
@@ -579,9 +518,6 @@ def get_worst_openings_performance(username, bottom_n=5, min_games=20, start_tim
     return worst.round(2)
 
 
-                                                                       
-                                                 
-                                                                       
 def get_moves_per_piece(username):
 
 
@@ -610,9 +546,6 @@ def get_moves_per_piece(username):
     return summary
 
 
-                                                                       
-                                                                              
-                                                                       
 def get_tactic_by_piece(username, tactic, start_time=None):
 
     conn = sqlite3.connect(FILE_NAME)
@@ -689,4 +622,3 @@ def get_hanging_pieces_by_type(username, start_time=None):
     summary = all_pieces.value_counts().rename("times_left_hanging")
 
     return summary
-

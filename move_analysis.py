@@ -8,7 +8,7 @@ def cp_to_win_percent(cp):
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
 
 def get_win_percent(eval_centipawn, mate_in):
-    if mate_in is not None:
+    if mate_in is not None and not math.isnan(mate_in):
         return MATE_WIN_PERCENT_WIN if mate_in > 0 else MATE_WIN_PERCENT_LOSS
     return cp_to_win_percent(eval_centipawn)
 
@@ -25,4 +25,3 @@ def classify_move(win_before, win_after):
         return "inaccuracy"
     else:
         return "good"
-
