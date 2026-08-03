@@ -53,9 +53,6 @@ streamlit run streamlit_app.py
 
 and enter the username in the sidebar.
 
-## Live deployment
-
-
 ## Tech stack
 
 Python, chess.com PubAPI, `python-chess` (PGN parsing, board logic, tactic detection), Stockfish
