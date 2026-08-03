@@ -25,8 +25,8 @@ Built for my own chess.com history (~7k games), but works for any chess.com user
 1. Overview: win/loss/draw counts and percentages.
 2. Results by opponent rating gap (100-Elo buckets).
 3. Mistake rate by result, controlled for opponent type.
-4. Game shape (Smooth / Sharp / Balanced / Tactical / Wild) and results by shape.
-5. Best and worst 5 openings by win rate (minimum games threshold to avoid small-sample noise).
+4. Game shape (Smooth / Sharp / Balanced / Giveaway/ Sudden/ Wild) and results by shape.
+5. Best and worst 5 openings by win rate.
 6. Results and mistake rate by time of day and day of week
 7. Tilt detection- How you play in a losing streak.
 8. Error rate by game phase (opening/middlegame/endgame).
