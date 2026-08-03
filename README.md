@@ -5,7 +5,7 @@ and provides insights such as- which pieces you leave hanging, whether you find 
 with opponent strength, what kind of games you tend to play (calm vs. chaotic), and when you play your best (and
 worst) chess.
 
-Built for my own chess.com history (2000+ Elo, blitz/rapid), but works for any chess.com username.
+Built for my own chess.com history (~7k games), but works for any chess.com username.
 
 ## Features
 
