@@ -1,0 +1,5 @@
+requests
+chess
+pandas
+streamlit
+altair
